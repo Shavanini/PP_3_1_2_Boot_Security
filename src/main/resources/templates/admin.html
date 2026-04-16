@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin page</title>
+</head>
+<body>
+<h2>Admin page</h2>
+
+<h3>All users</h3>
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Surname</th>
+        <th>Age</th>
+        <th>Username</th>
+        <th>Roles</th>
+        <th>Edit</th>
+        <th>Delete</th>
+    </tr>
+
+    <tr th:each="u : ${users}">
+        <form th:action="@{/admin/update}" method="post">
+            <td>
+                <input type="text" name="id" th:value="${u.id}" readonly/>
+            </td>
+            <td>
+                <input type="text" name="name" th:value="${u.name}"/>
+            </td>
+            <td>
+                <input type="text" name="surname" th:value="${u.surname}"/>
+            </td>
+            <td>
+                <input type="number" name="age" th:value="${u.age}"/>
+            </td>
+            <td>
+                <input type="text" name="username" th:value="${u.username}"/>
+            </td>
+            <td>
+                <select name="roles" multiple>
+                    <option th:each="role : ${allRoles}"
+                            th:value="${role.id}"
+                            th:text="${role.name}"
+                            th:selected="${u.roles.contains(role)}">
+                    </option>
+                </select>
+            </td>
+            <td>
+                <input type="password" name="password" placeholder="New password or empty"/>
+                <button type="submit">Update</button>
+            </td>
+        </form>
+
+        <td>
+            <form th:action="@{/admin/delete}" method="post">
+                <input type="hidden" name="id" th:value="${u.id}"/>
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<br>
+<hr>
+<br>
+
+<h3>Create new user</h3>
+<form th:action="@{/admin}" method="post" th:object="${user}">
+    <div>
+        <label>Name:</label>
+        <input type="text" th:field="*{name}"/>
+    </div>
+    <br>
+    <div>
+        <label>Surname:</label>
+        <input type="text" th:field="*{surname}"/>
+    </div>
+    <br>
+    <div>
+        <label>Age:</label>
+        <input type="number" th:field="*{age}"/>
+    </div>
+    <br>
+    <div>
+        <label>Username:</label>
+        <input type="text" th:field="*{username}"/>
+    </div>
+    <br>
+    <div>
+        <label>Password:</label>
+        <input type="password" th:field="*{password}"/>
+    </div>
+    <br>
+    <div>
+        <label>Roles:</label>
+        <select name="roles" multiple>
+            <option th:each="role : ${allRoles}"
+                    th:value="${role.id}"
+                    th:text="${role.name}">
+            </option>
+        </select>
+    </div>
+    <br>
+    <button type="submit">Create</button>
+</form>
+
+<br>
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+</body>
+</html>
