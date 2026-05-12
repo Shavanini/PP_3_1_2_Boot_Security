@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>Admin panel</title>
@@ -47,10 +47,11 @@
 
 <nav class="navbar navbar-dark bg-dark px-3">
     <span class="navbar-text text-white">
-        <b><span sec:authentication="name">admin@mail.ru</span></b>
+        <b><span sec:authentication="name"></span></b>
         with roles:
-        <span sec:authentication="principal.authorities">ADMIN USER</span>
+        <span sec:authentication="principal.authorities"></span>
     </span>
+
     <form th:action="@{/logout}" method="post" class="mb-0">
         <button type="submit" class="btn btn-link text-secondary p-0">Logout</button>
     </form>
@@ -58,9 +59,10 @@
 
 <div class="container-fluid">
     <div class="row">
+
         <div class="col-2 px-0 sidebar">
             <div class="nav flex-column nav-pills p-3">
-                <a class="nav-link active mb-2" href="#">Admin</a>
+                <a class="nav-link active mb-2" th:href="@{/admin}">Admin</a>
                 <a class="nav-link text-primary" th:href="@{/user}">User</a>
             </div>
         </div>
@@ -78,6 +80,7 @@
                         Users table
                     </a>
                 </li>
+
                 <li class="nav-item">
                     <a class="nav-link"
                        id="new-user-tab"
@@ -90,6 +93,7 @@
             </ul>
 
             <div class="tab-content">
+
                 <div class="tab-pane fade show active" id="usersTable" role="tabpanel">
                     <div class="card border-top-0 rounded-0 rounded-bottom">
                         <div class="card-header">
@@ -110,15 +114,18 @@
                                     <th>Delete</th>
                                 </tr>
                                 </thead>
+
                                 <tbody>
                                 <tr th:each="u : ${users}">
                                     <td th:text="${u.id}"></td>
-                                    <td th:text="${u.firstName}"></td>
-                                    <td th:text="${u.lastName}"></td>
+                                    <td th:text="${u.name}"></td>
+                                    <td th:text="${u.surname}"></td>
                                     <td th:text="${u.age}"></td>
-                                    <td th:text="${u.email}"></td>
+                                    <td th:text="${u.username}"></td>
                                     <td>
-                                        <span th:each="role : ${u.roles}" th:text="${role.name + ' '}"></span>
+                                        <span th:each="role : ${u.roles}"
+                                              th:text="${#strings.replace(role.name, 'ROLE_', '') + ' '}">
+                                        </span>
                                     </td>
                                     <td>
                                         <button type="button"
@@ -150,55 +157,83 @@
                         </div>
 
                         <div class="card-body">
-                            <form class="form-center" th:action="@{/admin}" th:object="${user}" method="post">
+                            <form class="form-center"
+                                  th:action="@{/admin}"
+                                  th:object="${user}"
+                                  method="post">
+
                                 <div class="form-group text-center">
                                     <label class="form-label">First name</label>
-                                    <input type="text" class="form-control" th:field="*{firstName}" required>
+                                    <input type="text"
+                                           class="form-control"
+                                           th:field="*{name}"
+                                           required>
                                 </div>
 
                                 <div class="form-group text-center">
                                     <label class="form-label">Last name</label>
-                                    <input type="text" class="form-control" th:field="*{lastName}" required>
+                                    <input type="text"
+                                           class="form-control"
+                                           th:field="*{surname}"
+                                           required>
                                 </div>
 
                                 <div class="form-group text-center">
                                     <label class="form-label">Age</label>
-                                    <input type="number" class="form-control" th:field="*{age}" required>
+                                    <input type="number"
+                                           class="form-control"
+                                           th:field="*{age}"
+                                           required>
                                 </div>
 
                                 <div class="form-group text-center">
                                     <label class="form-label">Email</label>
-                                    <input type="email" class="form-control" th:field="*{email}" required>
+                                    <input type="email"
+                                           class="form-control"
+                                           th:field="*{username}"
+                                           required>
                                 </div>
 
                                 <div class="form-group text-center">
                                     <label class="form-label">Password</label>
-                                    <input type="password" class="form-control" th:field="*{password}" required>
+                                    <input type="password"
+                                           class="form-control"
+                                           th:field="*{password}"
+                                           required>
                                 </div>
 
                                 <div class="form-group text-center">
                                     <label class="form-label">Role</label>
-                                    <select class="form-control" name="roles" multiple size="2" required>
+                                    <select class="form-control"
+                                            name="roles"
+                                            multiple
+                                            size="2"
+                                            required>
                                         <option th:each="role : ${allRoles}"
                                                 th:value="${role.id}"
-                                                th:text="${role.name}">
+                                                th:text="${#strings.replace(role.name, 'ROLE_', '')}">
                                         </option>
                                     </select>
                                 </div>
 
                                 <div class="text-center mt-4">
-                                    <button type="submit" class="btn btn-success">Add new user</button>
+                                    <button type="submit" class="btn btn-success">
+                                        Add new user
+                                    </button>
                                 </div>
+
                             </form>
                         </div>
                     </div>
                 </div>
+
             </div>
 
             <div th:each="u : ${users}">
                 <div class="modal fade" th:id="'editModal' + ${u.id}" tabindex="-1">
                     <div class="modal-dialog modal-lg modal-dialog-centered">
                         <div class="modal-content">
+
                             <form th:action="@{/admin/update}" method="post">
                                 <div class="modal-header">
                                     <h5 class="modal-title">Edit user</h5>
@@ -209,54 +244,90 @@
 
                                 <div class="modal-body">
                                     <div class="form-center">
+
                                         <div class="form-group text-center">
                                             <label class="form-label">ID</label>
-                                            <input type="text" name="id" class="form-control" th:value="${u.id}" readonly>
+                                            <input type="text"
+                                                   name="id"
+                                                   class="form-control"
+                                                   th:value="${u.id}"
+                                                   readonly>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">First name</label>
-                                            <input type="text" name="firstName" class="form-control" th:value="${u.firstName}" required>
+                                            <input type="text"
+                                                   name="name"
+                                                   class="form-control"
+                                                   th:value="${u.name}"
+                                                   required>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Last name</label>
-                                            <input type="text" name="lastName" class="form-control" th:value="${u.lastName}" required>
+                                            <input type="text"
+                                                   name="surname"
+                                                   class="form-control"
+                                                   th:value="${u.surname}"
+                                                   required>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Age</label>
-                                            <input type="number" name="age" class="form-control" th:value="${u.age}" required>
+                                            <input type="number"
+                                                   name="age"
+                                                   class="form-control"
+                                                   th:value="${u.age}"
+                                                   required>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Email</label>
-                                            <input type="email" name="email" class="form-control" th:value="${u.email}" required>
+                                            <input type="email"
+                                                   name="username"
+                                                   class="form-control"
+                                                   th:value="${u.username}"
+                                                   required>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Password</label>
-                                            <input type="password" name="password" class="form-control" placeholder="Enter new password">
+                                            <input type="password"
+                                                   name="password"
+                                                   class="form-control"
+                                                   placeholder="Enter new password">
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Role</label>
-                                            <select class="form-control" name="roles" multiple size="2">
+                                            <select class="form-control"
+                                                    name="roles"
+                                                    multiple
+                                                    size="2"
+                                                    required>
                                                 <option th:each="role : ${allRoles}"
                                                         th:value="${role.id}"
-                                                        th:text="${role.name}"
+                                                        th:text="${#strings.replace(role.name, 'ROLE_', '')}"
                                                         th:selected="${u.roles.contains(role)}">
                                                 </option>
                                             </select>
                                         </div>
+
                                     </div>
                                 </div>
 
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                    <button type="submit" class="btn btn-primary">Edit</button>
+                                    <button type="button"
+                                            class="btn btn-secondary"
+                                            data-dismiss="modal">
+                                        Close
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        Edit
+                                    </button>
                                 </div>
                             </form>
+
                         </div>
                     </div>
                 </div>
@@ -266,6 +337,7 @@
                 <div class="modal fade" th:id="'deleteModal' + ${u.id}" tabindex="-1">
                     <div class="modal-dialog modal-lg modal-dialog-centered">
                         <div class="modal-content">
+
                             <form th:action="@{/admin/delete}" method="post">
                                 <div class="modal-header">
                                     <h5 class="modal-title">Delete user</h5>
@@ -276,49 +348,77 @@
 
                                 <div class="modal-body">
                                     <div class="form-center">
+
                                         <div class="form-group text-center">
                                             <label class="form-label">ID</label>
-                                            <input type="text" name="id" class="form-control" th:value="${u.id}" readonly>
+                                            <input type="text"
+                                                   name="id"
+                                                   class="form-control"
+                                                   th:value="${u.id}"
+                                                   readonly>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">First name</label>
-                                            <input type="text" class="form-control" th:value="${u.firstName}" readonly>
+                                            <input type="text"
+                                                   class="form-control"
+                                                   th:value="${u.name}"
+                                                   readonly>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Last name</label>
-                                            <input type="text" class="form-control" th:value="${u.lastName}" readonly>
+                                            <input type="text"
+                                                   class="form-control"
+                                                   th:value="${u.surname}"
+                                                   readonly>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Age</label>
-                                            <input type="number" class="form-control" th:value="${u.age}" readonly>
+                                            <input type="number"
+                                                   class="form-control"
+                                                   th:value="${u.age}"
+                                                   readonly>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Email</label>
-                                            <input type="email" class="form-control" th:value="${u.email}" readonly>
+                                            <input type="email"
+                                                   class="form-control"
+                                                   th:value="${u.username}"
+                                                   readonly>
                                         </div>
 
                                         <div class="form-group text-center">
                                             <label class="form-label">Role</label>
-                                            <select class="form-control" multiple size="2" disabled>
+                                            <select class="form-control"
+                                                    multiple
+                                                    size="2"
+                                                    disabled>
                                                 <option th:each="role : ${allRoles}"
                                                         th:value="${role.id}"
-                                                        th:text="${role.name}"
+                                                        th:text="${#strings.replace(role.name, 'ROLE_', '')}"
                                                         th:selected="${u.roles.contains(role)}">
                                                 </option>
                                             </select>
                                         </div>
+
                                     </div>
                                 </div>
 
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                    <button type="button"
+                                            class="btn btn-secondary"
+                                            data-dismiss="modal">
+                                        Close
+                                    </button>
+                                    <button type="submit" class="btn btn-danger">
+                                        Delete
+                                    </button>
                                 </div>
                             </form>
+
                         </div>
                     </div>
                 </div>

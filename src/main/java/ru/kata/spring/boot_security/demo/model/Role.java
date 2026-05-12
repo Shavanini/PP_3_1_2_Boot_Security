@@ -35,12 +35,24 @@ public class Role implements GrantedAuthority {
         return name;
     }
 
+    public String getShortName() {
+        if (name == null) {
+            return "";
+        }
+        return name.replace("ROLE_", "");
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return getShortName();
     }
 
     @Override
